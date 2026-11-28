@@ -19,10 +19,10 @@ jobs:
         working-directory: apps/windows
         run: |
           {
-            echo "VITE_FIREBASE_API_KEY=${{ secrets.FIREBASE_API_KEY }}"
-            echo "VITE_FIREBASE_AUTH_DOMAIN=${{ secrets.FIREBASE_AUTH_DOMAIN }}"
-            echo "VITE_FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID }}"
-            echo "VITE_FIREBASE_APP_ID=${{ secrets.FIREBASE_APP_ID }}"
+            echo "VITE_FIREBASE_API_KEY=${{ secrets.FIREBASE_API_KEY || 'AIzaSyCIRF3u09IGVV2EgY11BHxMsWPt1gArcxY' }}"
+            echo "VITE_FIREBASE_AUTH_DOMAIN=${{ secrets.FIREBASE_AUTH_DOMAIN || 'sonar-finance.firebaseapp.com' }}"
+            echo "VITE_FIREBASE_PROJECT_ID=${{ secrets.FIREBASE_PROJECT_ID || 'sonar-finance' }}"
+            echo "VITE_FIREBASE_APP_ID=${{ secrets.FIREBASE_APP_ID || '1:279576356773:web:9d5f6ae4daec9a4da1aa4c' }}"
             echo "VITE_USE_EMULATOR=false"
           } > .env
       - name: Bagimliliklar
