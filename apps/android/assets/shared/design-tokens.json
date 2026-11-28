@@ -5,20 +5,19 @@
     "short": "SONAR"
   },
   "color": {
-    "bg": "#05070F",
-    "sidebar": "#03050B",
-    "card": "#0B1222",
-    "cardAlt": "#111B33",
-    "accent": "#4DE3FF",
+    "bg": "#101827",
+    "sidebar": "#0B1220",
+    "card": "#1B2738",
+    "cardAlt": "#243247",
+    "accent": "#16C7B5",
     "positive": "#22C55E",
     "negative": "#EF4444",
     "warning": "#F59E0B",
-    "info": "#5AA2FF",
+    "info": "#3B82F6",
     "neutral": "#64748B",
-    "textPrimary": "#EAF2FF",
-    "textSecondary": "#8EA2C4",
-    "border": "#1B2A47",
-    "accent2": "#8B7CFF"
+    "textPrimary": "#F8FAFC",
+    "textSecondary": "#94A3B8",
+    "border": "#334155"
   },
   "status": {
     "paid": {
@@ -80,7 +79,7 @@
     }
   },
   "shadow": {
-    "card": "0 0 0 1px rgba(77,227,255,0.06), 0 8px 24px rgba(0,0,0,0.45)"
+    "card": "0 1px 2px rgba(0,0,0,0.25)"
   },
   "layout": {
     "desktop": {
@@ -105,11 +104,5 @@
     "currency": "TRY",
     "positiveColor": "positive",
     "negativeColor": "negative"
-  },
-  "theme": {
-    "name": "space",
-    "starfield": true,
-    "glow": "rgba(77,227,255,0.35)",
-    "glass": "rgba(11,18,34,0.72)"
   }
 }

@@ -103,7 +103,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         fontSize: t.fontSize('headline'),
                         fontWeight: t.fontWeight('bold'),
                         color: t.color('accent'),
-                        letterSpacing: 4,
+                        letterSpacing: 1.4,
                       ),
                     ),
                     SizedBox(height: t.spacing('sm')),
@@ -174,17 +174,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : Text(s('auth.signIn')),
-                    ),
-                    SizedBox(height: t.spacing('lg')),
-                    Text(
-                      s('auth.tagline'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: t.fontSize('caption'),
-                        fontStyle: FontStyle.italic,
-                        color: t.color('textSecondary'),
-                        letterSpacing: 1,
-                      ),
                     ),
                   ],
                 ),

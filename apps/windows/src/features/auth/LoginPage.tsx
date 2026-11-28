@@ -48,7 +48,6 @@ export function LoginPage({ initialError }: { initialError?: string }) {
         </div>
         {error && <div className="error" role="alert">{error}</div>}
         <button className="btn" style={{ width: '100%', justifyContent: 'center' }} disabled={busy}>{t('auth.signIn')}</button>
-        <div className="tagline">{t('auth.tagline')}</div>
       </form>
     </div>
   );

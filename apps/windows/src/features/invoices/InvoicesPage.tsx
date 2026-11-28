@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Upload } from 'lucide-react';
 import { t } from '@/core/i18n';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useQuerySnapshot } from '@/core/hooks/useSnapshot';
@@ -35,6 +35,7 @@ export function InvoicesPage() {
         <h2 style={{ margin: 0 }}>{t('menu.invoices')}</h2>
         <div className="spacer" />
         <label className="search"><Search size={16} /><input placeholder={t('common.search')} value={search} onChange={(e) => setSearch(e.target.value)} /></label>
+        {can('invoice.write') && <button className="btn secondary" onClick={() => navigate('/invoices/import')}><Upload size={16} />{t('import.title')}</button>}
         {can('invoice.write') && <button className="btn" onClick={() => navigate('/invoices/new')}><Plus size={16} />{t('invoice.newInvoice')}</button>}
       </div>
       <Tabs<InvoiceTab> value={tab} onChange={(k) => { setTab(k); setMax(PAGE); }}

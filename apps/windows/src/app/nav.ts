@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, FileText, Users, Landmark, ArrowLeftRight, FolderKanban, Boxes,
-  ScrollText, BarChart3, Archive, UserCog, Settings, type LucideIcon,
+  ScrollText, BarChart3, Scale, Archive, UserCog, Settings, type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -17,6 +17,7 @@ export const NAV: NavItem[] = [
   { key: 'overview', path: '/overview', icon: LayoutDashboard },
   { key: 'invoices', path: '/invoices', icon: FileText },
   { key: 'parties', path: '/parties', icon: Users },
+  { key: 'debts', path: '/debts', icon: Scale },
   { key: 'cashBank', path: '/cash-bank', icon: Landmark, sepBefore: true },
   { key: 'incomeExpense', path: '/income-expense', icon: ArrowLeftRight },
   { key: 'projects', path: '/projects', icon: FolderKanban },

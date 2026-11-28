@@ -26,8 +26,7 @@ ThemeData buildTheme(SonarTokens t) {
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: scheme,
-    scaffoldBackgroundColor: Colors.transparent,
-    canvasColor: card,
+    scaffoldBackgroundColor: bg,
   );
 
   final textTheme = GoogleFonts.interTextTheme(base.textTheme).apply(
@@ -43,7 +42,7 @@ ThemeData buildTheme(SonarTokens t) {
   return base.copyWith(
     textTheme: textTheme,
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
+      backgroundColor: bg,
       foregroundColor: textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
