@@ -382,7 +382,8 @@
     "nameRequired": "Ad zorunlu",
     "validation": "Zorunlu alanları doldurun",
     "weakPassword": "Şifre en az 6 karakter olmalı",
-    "selfLockout": "Kendi yönetici yetkinizi veya aktifliğinizi kaldıramazsınız"
+    "selfLockout": "Kendi yönetici yetkinizi veya aktifliğinizi kaldıramazsınız",
+    "fileTooLarge": "Dosya 5 MB sınırını aşıyor"
   },
   "invoice": {
     "newInvoice": "Yeni Fatura",
@@ -635,7 +636,8 @@
     "debt": "Borç / Alacak",
     "party": "Cari Hesap",
     "product": "Ürün",
-    "title": "Hızlı İşlemler"
+    "title": "Hızlı İşlemler",
+    "cheque": "Çek / Senet"
   },
   "search": {
     "pages": "Sayfalar",
@@ -662,5 +664,61 @@
     "stock": "Stok",
     "analysis": "Analiz",
     "admin": "Yönetim"
+  },
+  "cheque": {
+    "addIn": "Alınan Çek/Senet Ekle",
+    "addOut": "Verilen Çek/Senet Ekle",
+    "in": "Alınan",
+    "out": "Verilen",
+    "inShort": "Alınan",
+    "outShort": "Verilen",
+    "type": "Tür",
+    "kind": {
+      "cheque": "Çek",
+      "note": "Senet"
+    },
+    "number": "Çek/Senet No",
+    "bank": "Banka",
+    "issueDate": "Düzenleme Tarihi",
+    "portfolioIn": "Portföydeki Alınan",
+    "portfolioOut": "Ödenecek Verilen",
+    "dueSoon": "7 Gün İçinde Vadesi Gelen",
+    "lateCount": "Vadesi Geçen Adet",
+    "status": {
+      "portfolio": "Portföyde",
+      "settled": "Kapandı",
+      "bounced": "Karşılıksız",
+      "cancelled": "İptal"
+    },
+    "collect": "Tahsil Et",
+    "pay": "Ödendi Olarak İşle",
+    "account": "Kasa / Banka Hesabı",
+    "cancel": "İptal Et",
+    "confirmBounce": "Bu çek/senet karşılıksız olarak işaretlensin mi?",
+    "confirmCancel": "Bu kayıt iptal edilsin mi?",
+    "formNote": "Kayıt tek başına bakiye değiştirmez. Tahsil/ödeme anında kasa-banka ve cari bakiyesi güncellenir.",
+    "settleNote": "Tahsil/ödeme, vadesi en eski açık faturalardan başlayarak otomatik kapatılır; fazlası cari avansı olarak kalır."
+  },
+  "documents": {
+    "upload": "Belge Yükle",
+    "start": "Yükle",
+    "name": "Dosya",
+    "category": "Kategori",
+    "size": "Boyut",
+    "optional": "isteğe bağlı",
+    "preview": "Önizle",
+    "download": "İndir",
+    "empty": "Henüz belge yok. Fatura, sözleşme, makbuz gibi dosyaları yükleyin.",
+    "noPreview": "Bu dosya türü önizlenemiyor; indirip açın.",
+    "confirmDelete": "\"{name}\" kalıcı olarak silinsin mi?",
+    "limitNote": "Her dosya en fazla {mb} MB. Fotoğraflar otomatik küçültülür. Silme yalnız yönetici yetkisiyle yapılır.",
+    "cat": {
+      "invoice": "Fatura",
+      "contract": "Sözleşme",
+      "receipt": "Makbuz / Fiş",
+      "cheque": "Çek / Senet",
+      "project": "Proje",
+      "other": "Diğer"
+    }
   }
 }

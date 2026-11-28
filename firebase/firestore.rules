@@ -170,6 +170,35 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // Çek / Senet (v1.1.0): kayıt bakiye değiştirmez; tahsil/ödeme normal payments kaydıyla yapılır. Silinmez, iptal edilir.
+      match /cheques/{id} {
+        allow read: if member(cid);
+        allow create: if can(cid, 'finance.write') && ownsCompany(cid)
+          && request.resource.data.status == 'portfolio'
+          && request.resource.data.amountMinor is int && request.resource.data.amountMinor > 0
+          && request.resource.data.direction in ['in', 'out'];
+        allow update: if can(cid, 'finance.write') && ownsCompany(cid)
+          && resource.data.status == 'portfolio'
+          && request.resource.data.status in ['settled', 'bounced', 'cancelled']
+          && changedOnly(['status', 'settlementPaymentId', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      // Belge arşivi (v1.1.0): Spark'ta Storage yok; dosya base64 parçalar halinde `chunks` altında. Silme yalnız yönetici.
+      match /documents/{id} {
+        allow read: if member(cid);
+        allow create: if (can(cid, 'invoice.write') || can(cid, 'finance.write')) && ownsCompany(cid);
+        allow update: if (can(cid, 'invoice.write') || can(cid, 'finance.write')) && ownsCompany(cid)
+          && changedOnly(['name', 'category', 'partyId', 'partyName', 'note', 'updatedAt']);
+        allow delete: if isAdmin(cid);
+        match /chunks/{n} {
+          allow read: if member(cid);
+          allow create: if (can(cid, 'invoice.write') || can(cid, 'finance.write')) && request.resource.data.companyId == cid;
+          allow update: if false;
+          allow delete: if isAdmin(cid);
+        }
+      }
+
       // Giderler
       match /expenses/{id} {
         allow read: if member(cid);

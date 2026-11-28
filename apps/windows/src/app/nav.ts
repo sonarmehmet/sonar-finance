@@ -22,9 +22,9 @@ export const NAV: NavItem[] = [
   { key: 'incomeExpense', path: '/income-expense', icon: ArrowLeftRight },
   { key: 'projects', path: '/projects', icon: FolderKanban },
   { key: 'stock', path: '/stock', icon: Boxes, group: 'stock' },
-  { key: 'chequesNotes', path: '/cheques-notes', icon: ScrollText, disabled: true },
+  { key: 'chequesNotes', path: '/cheques-notes', icon: ScrollText },
   { key: 'reports', path: '/reports', icon: BarChart3, group: 'analysis' },
-  { key: 'documents', path: '/documents', icon: Archive, disabled: true },
+  { key: 'documents', path: '/documents', icon: Archive },
   { key: 'users', path: '/users', icon: UserCog, group: 'admin' },
   { key: 'settings', path: '/settings', icon: Settings },
 ];
