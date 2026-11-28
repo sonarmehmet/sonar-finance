@@ -625,7 +625,13 @@
     "matched": "Kayıtlı",
     "newParty": "Yeni açılacak",
     "saved": "Kaydedildi",
-    "waiting": "Bekliyor"
+    "waiting": "Bekliyor",
+    "allPaid": "Bu faturaların hepsi ödendi (ödeme kaydı da oluştur)",
+    "payAccount": "Ödemenin yapıldığı kasa / banka hesabı",
+    "payNote": "Her fatura için aynı tutarda tahsilat/ödeme işlenir (tarih: ödeme tarihi, yoksa fatura tarihi). Hesap bakiyesi eksiye düşebilir; geçmiş ödemeler için ayrı bir \"Geçmiş Ödemeler\" kasa hesabı açıp onu seçmeniz önerilir. Excel'de \"Ödendi mi\" sütunu doluysa fatura bazında o geçerli olur.",
+    "paidDone": "ödendi",
+    "paidFailed": "ödeme işlenemedi",
+    "paidNote": "Toplu aktarım: ödenmiş"
   },
   "quick": {
     "new": "Yeni",

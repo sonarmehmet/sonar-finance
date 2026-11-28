@@ -9,7 +9,9 @@ import { newId } from '@/core/id';
 import { formatDateTr } from '@/core/dates';
 import { formatMinorTry } from '@/core/money';
 import { partyFromDoc, type Party } from '@/data/models';
-import { partiesQuery, partyRepo } from '@/data/repositories';
+import { accountsQuery, partiesQuery, partyRepo } from '@/data/repositories';
+import { accountFromDoc, type PaymentDirection } from '@/data/finance';
+import { recordPayment } from '@/services/paymentService';
 import { partyKindFor, type InvoiceDraft, type InvoiceLine } from '@/data/invoice';
 import { computeInvoice, issueInvoice } from '@/services/invoiceService';
 import { norm, parseImportRows, TEMPLATE_HEADERS, TEMPLATE_SAMPLE, type ImportInvoice } from '@/services/invoiceImport';
@@ -36,6 +38,9 @@ export function ImportPage() {
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
   const parties = useQuerySnapshot(() => (companyId ? partiesQuery(companyId) : null), [companyId], partyFromDoc);
+  const accounts = useQuerySnapshot(() => (companyId ? accountsQuery(companyId) : null), [companyId], accountFromDoc);
+  const [allPaid, setAllPaid] = useState(false);
+  const [payAcc, setPayAcc] = useState('');
   const [fileName, setFileName] = useState('');
   const [invoices, setInvoices] = useState<ImportInvoice[]>([]);
   const [missing, setMissing] = useState<string[]>([]);
@@ -113,8 +118,23 @@ export function ImportPage() {
           });
           partyId = r.id; newParties.set(norm(inv.partyName), partyId);
         }
-        const out = await issueInvoice(ctx, toDraft(inv, partyId), newId());
+        const draft = toDraft(inv, partyId);
+        const out = await issueInvoice(ctx, draft, newId());
         res[inv.key] = { state: 'ok', text: out.number };
+        if ((inv.paid ?? allPaid) && payAcc) {
+          try {
+            const acc = accounts.data.find((a) => a.id === payAcc);
+            const total = computeInvoice(draft, true).totals.totalMinor;
+            const dir: PaymentDirection = inv.type === 'sales' || inv.type === 'purchase_return' ? 'in' : 'out';
+            await recordPayment({ companyId, uid, can: (p: 'finance.write') => can(p) }, {
+              txId: newId(), direction: dir, partyId, accountId: payAcc, amountMinor: total, date: inv.paidDate || inv.issueDate,
+              method: acc?.type === 'bank' ? 'bank_transfer' : 'cash', allocations: [{ invoiceId: out.invoiceId, amountMinor: total }], note: t('import.paidNote'),
+            });
+            res[inv.key] = { state: 'ok', text: `${out.number} · ${t('import.paidDone')}` };
+          } catch (pe) {
+            res[inv.key] = { state: 'ok', text: `${out.number} · ${t('import.paidFailed')}: ${txErrorMessage(pe)}` };
+          }
+        }
         if (inv.number) { done.add(dupKey); try { localStorage.setItem(storeKey, JSON.stringify([...done])); } catch { /* yoksay */ } }
       } catch (e) {
         res[inv.key] = { state: 'fail', text: txErrorMessage(e) };
@@ -147,6 +167,19 @@ export function ImportPage() {
         <div className="sub" style={{ marginTop: 10 }}>{t('import.note')}</div>
       </div>
 
+      <div className="card" style={{ marginBottom: 16 }}>
+        <label className="check"><input type="checkbox" checked={allPaid} onChange={(e) => setAllPaid(e.target.checked)} />{t('import.allPaid')}</label>
+        {(allPaid || invoices.some((i) => i.paid)) && (
+          <div className="field" style={{ maxWidth: 360, marginBottom: 0 }}>
+            <label>{t('import.payAccount')}</label>
+            <select value={payAcc} onChange={(e) => setPayAcc(e.target.value)}>
+              <option value="">—</option>{accounts.data.filter((a) => a.active).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+            <div className="sub">{t('import.payNote')}</div>
+          </div>
+        )}
+      </div>
+
       {readError && <div className="error">{readError}</div>}
       {missing.length > 0 && <div className="error">{t('import.missingColumns')}: {missing.join(', ')}</div>}
 
@@ -158,7 +191,7 @@ export function ImportPage() {
             {invoices.length - valid.length > 0 && <span className="neg">{invoices.length - valid.length} {t('import.withErrors')}</span>}
             <div className="spacer" />
             {(okCount > 0 || failCount > 0) && <span>{okCount} {t('import.done')}{failCount > 0 && <span className="neg"> · {failCount} {t('import.failed')}</span>}</span>}
-            <button className="btn" disabled={running || valid.length === 0 || !can('invoice.write')} onClick={() => void run()}>
+            <button className="btn" disabled={running || valid.length === 0 || !can('invoice.write') || ((allPaid || invoices.some((i) => i.paid)) && !payAcc)} onClick={() => void run()}>
               <Play size={16} />{running ? t('import.running') : t('import.start')}
             </button>
           </div>

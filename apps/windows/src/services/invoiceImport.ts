@@ -14,6 +14,9 @@ export interface ImportInvoice {
   taxNo: string;
   priceIncludesVat: boolean;
   note: string;
+  /** Excel'de "Ödendi mi" sütunu varsa Evet/Hayır; sütun yoksa undefined. */
+  paid?: boolean;
+  paidDate: string;
   lines: ImportLine[];
   errors: string[];
   firstRow: number;
@@ -22,12 +25,12 @@ export interface ImportInvoice {
 /** Şablon başlıkları (indirilen dosyanın ilk satırı). */
 export const TEMPLATE_HEADERS = [
   'Tür', 'Fatura No', 'Fatura Tarihi', 'Vade Tarihi', 'Cari Ünvan', 'Vergi No', 'Açıklama',
-  'Miktar', 'Birim', 'Birim Fiyat', 'KDV %', 'İskonto %', 'KDV Dahil mi', 'Not',
+  'Miktar', 'Birim', 'Birim Fiyat', 'KDV %', 'İskonto %', 'KDV Dahil mi', 'Not', 'Ödendi mi', 'Ödeme Tarihi',
 ];
 export const TEMPLATE_SAMPLE: (string | number)[][] = [
-  ['Alış', 'ABC2026000123', '15.10.2026', '15.11.2026', 'ÖRNEK TEDARİKÇİ A.Ş.', '1234567890', 'Bakır boru 22mm', 100, 'metre', 250.5, 20, 0, 'Hayır', 'Şantiye malzemesi'],
-  ['Alış', 'ABC2026000123', '15.10.2026', '15.11.2026', 'ÖRNEK TEDARİKÇİ A.Ş.', '1234567890', 'Dirsek 22mm', 40, 'adet', 18, 20, 0, 'Hayır', ''],
-  ['Satış', 'SF-2026-001', '20.10.2026', '', 'ÖRNEK MÜŞTERİ LTD.', '', 'Montaj işçiliği', 1, 'adet', 15000, 20, 0, 'Hayır', ''],
+  ['Alış', 'ABC2026000123', '15.10.2026', '15.11.2026', 'ÖRNEK TEDARİKÇİ A.Ş.', '1234567890', 'Bakır boru 22mm', 100, 'metre', 250.5, 20, 0, 'Hayır', 'Şantiye malzemesi', 'Evet', '20.10.2026'],
+  ['Alış', 'ABC2026000123', '15.10.2026', '15.11.2026', 'ÖRNEK TEDARİKÇİ A.Ş.', '1234567890', 'Dirsek 22mm', 40, 'adet', 18, 20, 0, 'Hayır', '', 'Evet', '20.10.2026'],
+  ['Satış', 'SF-2026-001', '20.10.2026', '', 'ÖRNEK MÜŞTERİ LTD.', '', 'Montaj işçiliği', 1, 'adet', 15000, 20, 0, 'Hayır', '', 'Hayır', ''],
 ];
 
 const TR_MAP: Record<string, string> = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
@@ -35,12 +38,14 @@ export function norm(s: unknown): string {
   return String(s ?? '').toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, (c) => TR_MAP[c] ?? c).replace(/[^a-z0-9]/g, '');
 }
 
-type Field = 'type' | 'number' | 'date' | 'due' | 'party' | 'taxNo' | 'desc' | 'qty' | 'unit' | 'price' | 'vat' | 'disc' | 'incl' | 'note';
+type Field = 'type' | 'number' | 'date' | 'due' | 'paid' | 'paidDate' | 'party' | 'taxNo' | 'desc' | 'qty' | 'unit' | 'price' | 'vat' | 'disc' | 'incl' | 'note';
 const ALIASES: Record<Field, string[]> = {
   type: ['tur', 'faturaturu', 'tip', 'islemturu'],
   number: ['faturano', 'belgeno', 'faturanumarasi', 'no'],
   date: ['faturatarihi', 'tarih', 'duzenlemetarihi'],
-  due: ['vadetarihi', 'vade', 'odemetarihi'],
+  due: ['vadetarihi', 'vade'],
+  paid: ['odendimi', 'odendi', 'odemedurumu'],
+  paidDate: ['odemetarihi', 'odenmetarihi'],
   party: ['cariunvan', 'cari', 'unvan', 'firma', 'tedarikci', 'musteri', 'carihesap', 'firmaadi'],
   taxNo: ['vergino', 'vkn', 'tckn', 'vergikimlikno', 'vergitcno'],
   desc: ['aciklama', 'urun', 'urunadi', 'kalem', 'hizmet', 'malzeme', 'urunaciklama'],
@@ -138,6 +143,7 @@ export function parseImportRows(rows: unknown[][], defaultVatBp = 2000): { invoi
         key, type: type ?? 'purchase', number, issueDate, dueDate: due, partyName,
         taxNo: String(get(r, 'taxNo') ?? '').replace(/\D/g, ''),
         priceIncludesVat: yes(get(r, 'incl')), note: String(get(r, 'note') ?? '').trim(),
+        paid: col.paid === undefined ? undefined : yes(get(r, 'paid')), paidDate: parseDateCell(get(r, 'paidDate')),
         lines: [], errors: [], firstRow: rowNo,
       };
       if (!type) inv.errors.push(`Satır ${rowNo}: Tür "Alış" veya "Satış" olmalı`);
