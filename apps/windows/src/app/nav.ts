@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, FileText, Users, Landmark, ArrowLeftRight, FolderKanban, Boxes,
-  ScrollText, BarChart3, Scale, Archive, UserCog, Settings, type LucideIcon,
+  ScrollText, Sparkles, BarChart3, Scale, Archive, UserCog, Settings, type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -25,6 +25,7 @@ export const NAV: NavItem[] = [
   { key: 'chequesNotes', path: '/cheques-notes', icon: ScrollText },
   { key: 'reports', path: '/reports', icon: BarChart3, group: 'analysis' },
   { key: 'documents', path: '/documents', icon: Archive },
+  { key: 'assistant', path: '/assistant', icon: Sparkles },
   { key: 'users', path: '/users', icon: UserCog, group: 'admin' },
   { key: 'settings', path: '/settings', icon: Settings },
 ];

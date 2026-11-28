@@ -21,6 +21,7 @@ import { StockPage } from '@/features/stock/StockPage';
 import { ImportPage } from '@/features/invoices/ImportPage';
 import { ChequesPage } from '@/features/cheques/ChequesPage';
 import { DocumentsPage } from '@/features/documents/DocumentsPage';
+import { AssistantPage } from '@/features/assistant/AssistantPage';
 import { DebtsPage } from '@/features/debts/DebtsPage';
 
 export function App() {
@@ -49,6 +50,7 @@ export function App() {
         <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
         <Route path="/cheques-notes" element={<ChequesPage />} />
         <Route path="/documents" element={<DocumentsPage />} />
+        <Route path="/assistant" element={<AssistantPage />} />
         <Route path="/debts" element={<DebtsPage />} />
         <Route path="/cash-bank" element={<CashBankPage />} />
         <Route path="/income-expense" element={<ExpensesPage />} />
@@ -58,7 +60,7 @@ export function App() {
         <Route path="/users" element={<UsersPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/stock/*" element={<StockPage />} />
-        {NAV.filter((n) => !n.disabled && n.key !== 'parties' && n.key !== 'debts' && n.key !== 'documents' && n.key !== 'chequesNotes' && n.key !== 'stock' && n.key !== 'invoices' && n.key !== 'cashBank' && n.key !== 'incomeExpense' && n.key !== 'overview' && n.key !== 'reports' && n.key !== 'users' && n.key !== 'settings' && n.key !== 'projects').map((n) => (
+        {NAV.filter((n) => !n.disabled && n.key !== 'parties' && n.key !== 'debts' && n.key !== 'assistant' && n.key !== 'documents' && n.key !== 'chequesNotes' && n.key !== 'stock' && n.key !== 'invoices' && n.key !== 'cashBank' && n.key !== 'incomeExpense' && n.key !== 'overview' && n.key !== 'reports' && n.key !== 'users' && n.key !== 'settings' && n.key !== 'projects').map((n) => (
           <Route key={n.key} path={`${n.path}/*`} element={<ComingSoon menuKey={n.key} />} />
         ))}
         <Route path="*" element={<Navigate to="/overview" replace />} />

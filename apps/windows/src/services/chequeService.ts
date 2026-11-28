@@ -31,7 +31,7 @@ export async function createCheque(ctx: FinanceCtx, c: ChequeInput): Promise<str
 }
 
 /** Ödenmemiş uygun faturalara vade sırasıyla (en eski önce) otomatik dağıtır. */
-async function autoAllocate(ctx: FinanceCtx, partyId: string, direction: ChequeDirection, amountMinor: number): Promise<Allocation[]> {
+export async function autoAllocate(ctx: FinanceCtx, partyId: string, direction: ChequeDirection, amountMinor: number): Promise<Allocation[]> {
   const snap = await getDocs(partyInvoicesQuery(ctx.companyId, partyId));
   const okTypes = direction === 'in' ? ['sales', 'purchase_return'] : ['purchase', 'sales_return'];
   const open = snap.docs.map(invoiceFromDoc)

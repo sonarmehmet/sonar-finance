@@ -240,3 +240,17 @@ h2 { font-size: 20px; font-weight: 650; letter-spacing: -0.2px; }
 .bell-dot.late { color: #fff; }
 .theme-btn { display: grid; place-items: center; }
 .login-logo { width: 84px; height: 84px; border-radius: 20px; filter: none; box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: none; }
+
+/* Yapay zeka asistanı */
+.assistant { display: flex; flex-direction: column; height: calc(100vh - var(--topbar-h) - 56px); }
+.chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.bubble { max-width: 78%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; line-height: 1.5; }
+.bubble.user { align-self: flex-end; background: var(--c-accent); color: var(--c-onAccent); border-bottom-right-radius: 4px; }
+.bubble.ai { align-self: flex-start; background: var(--c-cardAlt); border-bottom-left-radius: 4px; }
+.bubble.error { align-self: flex-start; background: color-mix(in srgb, var(--c-negative) 12%, var(--c-card)); color: var(--c-negative); }
+.chat-tool { align-self: flex-start; color: var(--c-textSecondary); font-size: 12px; background: var(--c-bg); border: 1px dashed var(--c-border); border-radius: 8px; padding: 4px 10px; }
+.confirm { border: 1px solid var(--c-warning); background: color-mix(in srgb, var(--c-warning) 10%, var(--c-card)); border-radius: 12px; padding: 14px 16px; }
+.confirm ul { margin: 8px 0 12px 18px; padding: 0; line-height: 1.6; }
+.chat-input { display: flex; gap: 10px; margin-top: 12px; }
+.chat-input input { flex: 1; background: var(--c-card); border: 1px solid var(--c-border); border-radius: 999px; padding: 12px 18px; outline: 0; color: var(--c-textPrimary); }
+.chat-input input:focus { border-color: var(--c-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 18%, transparent); }

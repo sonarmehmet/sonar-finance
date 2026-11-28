@@ -14,6 +14,7 @@
     "chequesNotes": "Çek ve Senet",
     "reports": "Raporlar",
     "documents": "Belge Arşivi",
+    "assistant": "Yapay Zeka Asistanı",
     "users": "Kullanıcı Yönetimi",
     "settings": "Ayarlar"
   },
@@ -720,5 +721,24 @@
       "project": "Proje",
       "other": "Diğer"
     }
+  },
+  "assistant": {
+    "title": "Yapay Zeka Asistanı",
+    "clear": "Sohbeti temizle",
+    "settings": "Ayarlar",
+    "provider": "Sağlayıcı",
+    "freeTier": "ücretsiz katman var",
+    "model": "Model",
+    "apiKey": "API anahtarı",
+    "autoApprove": "Yazma işlemlerini onay sormadan yap (önerilmez)",
+    "keyNote": "Anahtar yalnız bu bilgisayarda saklanır, depoya veya Firebase'e yazılmaz. Gemini anahtarı: aistudio.google.com → Get API key. Claude anahtarı: console.anthropic.com (Claude.ai aboneliği değil, ayrı API hesabı).",
+    "hint": "Örnek: \"Bu ayın ödenmemiş satış faturalarını listele\", \"Yıldız İnşaat'ın bakiyesi ne?\", \"Alış faturalarının toplamı kaç?\", \"Şu taslak faturaları sil\".",
+    "placeholder": "Bir şey sor veya işlem iste...",
+    "send": "Gönder",
+    "thinking": "Düşünüyor...",
+    "confirmTitle": "{n} işlem onayınızı bekliyor",
+    "approveAll": "Onayla",
+    "reject": "Reddet",
+    "tooManySteps": "İşlem çok uzadı, durduruldu. Lütfen isteği daha küçük parçalara bölün."
   }
 }
