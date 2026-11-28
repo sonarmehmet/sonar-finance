@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons/lucide_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/auth/auth_providers.dart';
 import '../../core/providers.dart';
@@ -98,6 +98,12 @@ class HomeScreen extends ConsumerWidget {
                   icon: LucideIcons.users,
                   label: s('menu.parties'),
                   onTap: () => context.push('/parties'),
+                ),
+                const Divider(),
+                _ModuleTile(
+                  icon: LucideIcons.scale,
+                  label: s('menu.debts'),
+                  onTap: () => context.push('/debts'),
                 ),
                 const Divider(),
                 _ModuleTile(

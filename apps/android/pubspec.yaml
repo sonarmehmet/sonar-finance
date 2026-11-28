@@ -17,9 +17,9 @@ dependencies:
   firebase_core: ^3.3.0
   firebase_auth: ^5.1.4
   cloud_firestore: ^5.2.1
-  lucide_icons: ^0.257.0
+  lucide_icons_flutter: ^3.0.0
   google_fonts: ^6.2.1
-  intl: ^0.19.0
+  intl: any
   uuid: ^4.4.2
   connectivity_plus: ^6.0.5
 
@@ -35,3 +35,4 @@ flutter:
     - assets/shared/design-tokens.json
     - assets/shared/constants.json
     - assets/shared/l10n/tr.json
+    - assets/brand/logo-mark.png

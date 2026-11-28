@@ -1,6 +1,9 @@
 {
   "version": "1.0.0",
-  "brand": { "name": "SONAR FINANCE", "short": "SONAR" },
+  "brand": {
+    "name": "SONAR FINANCE",
+    "short": "SONAR"
+  },
   "color": {
     "bg": "#101827",
     "sidebar": "#0B1220",
@@ -14,30 +17,115 @@
     "neutral": "#64748B",
     "textPrimary": "#F8FAFC",
     "textSecondary": "#94A3B8",
-    "border": "#334155"
+    "border": "#334155",
+    "onAccent": "#03121A",
+    "sidebarText": "#9FB0C8",
+    "sidebarTextActive": "#FFFFFF"
   },
   "status": {
-    "paid": { "label": "Ödendi", "color": "#22C55E" },
-    "partial": { "label": "Kısmi Ödendi", "color": "#F59E0B" },
-    "pending": { "label": "Bekliyor", "color": "#3B82F6" },
-    "overdue": { "label": "Gecikmiş", "color": "#EF4444" },
-    "draft": { "label": "Taslak", "color": "#64748B" },
-    "cancelled": { "label": "İptal", "color": "#64748B" }
+    "paid": {
+      "label": "Ödendi",
+      "color": "#22C55E"
+    },
+    "partial": {
+      "label": "Kısmi Ödendi",
+      "color": "#F59E0B"
+    },
+    "pending": {
+      "label": "Bekliyor",
+      "color": "#3B82F6"
+    },
+    "overdue": {
+      "label": "Gecikmiş",
+      "color": "#EF4444"
+    },
+    "draft": {
+      "label": "Taslak",
+      "color": "#64748B"
+    },
+    "cancelled": {
+      "label": "İptal",
+      "color": "#64748B"
+    }
   },
-  "radius": { "card": 12, "button": 10, "input": 10, "chip": 999 },
-  "spacing": { "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "xxl": 32 },
+  "radius": {
+    "card": 12,
+    "button": 10,
+    "input": 10,
+    "chip": 999
+  },
+  "spacing": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32
+  },
   "typography": {
     "fontFamily": "Inter",
     "fallback": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
     "tabularNumbers": true,
-    "size": { "caption": 12, "body": 14, "bodyLg": 16, "title": 20, "headline": 28, "display": 36 },
-    "weight": { "regular": 400, "medium": 500, "semibold": 600, "bold": 700 }
+    "size": {
+      "caption": 12,
+      "body": 14,
+      "bodyLg": 16,
+      "title": 20,
+      "headline": 28,
+      "display": 36
+    },
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    }
   },
-  "shadow": { "card": "0 1px 2px rgba(0,0,0,0.25)" },
+  "shadow": {
+    "card": "0 1px 2px rgba(0,0,0,0.25)"
+  },
   "layout": {
-    "desktop": { "sidebarWidth": 250, "sidebarCollapsedWidth": 72, "topbarHeight": 64, "minWidth": 1280, "minHeight": 720 },
-    "mobile": { "bottomNavHeight": 64, "minTouchTarget": 48, "screenPadding": 16 }
+    "desktop": {
+      "sidebarWidth": 250,
+      "sidebarCollapsedWidth": 72,
+      "topbarHeight": 64,
+      "minWidth": 1280,
+      "minHeight": 720
+    },
+    "mobile": {
+      "bottomNavHeight": 64,
+      "minTouchTarget": 48,
+      "screenPadding": 16
+    }
   },
-  "icons": { "family": "lucide", "strokeWidth": 1.75 },
-  "money": { "locale": "tr-TR", "currency": "TRY", "positiveColor": "positive", "negativeColor": "negative" }
+  "icons": {
+    "family": "lucide",
+    "strokeWidth": 1.75
+  },
+  "money": {
+    "locale": "tr-TR",
+    "currency": "TRY",
+    "positiveColor": "positive",
+    "negativeColor": "negative"
+  },
+  "light": {
+    "color": {
+      "bg": "#F3F5F9",
+      "card": "#FFFFFF",
+      "cardAlt": "#EEF2F7",
+      "border": "#E1E7EF",
+      "textPrimary": "#0F172A",
+      "textSecondary": "#5B6B82",
+      "accent": "#0D9488",
+      "onAccent": "#FFFFFF",
+      "positive": "#15803D",
+      "negative": "#DC2626",
+      "warning": "#B45309",
+      "info": "#2563EB",
+      "neutral": "#94A3B8"
+    },
+    "shadow": {
+      "card": "0 1px 2px rgba(15,23,42,.05), 0 2px 8px rgba(15,23,42,.05)"
+    }
+  }
 }

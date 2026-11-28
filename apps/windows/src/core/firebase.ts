@@ -7,10 +7,10 @@ import {
 const useEmulator = import.meta.env.VITE_USE_EMULATOR === 'true';
 
 export const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'demo-key',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'demo-sonar-finance.firebaseapp.com',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'demo-sonar-finance',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || 'demo-app-id',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyCIRF3u09IGVV2EgY11BHxMsWPt1gArcxY',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'sonar-finance.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'sonar-finance',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:279576356773:web:9d5f6ae4daec9a4da1aa4c',
 };
 const app = initializeApp(firebaseConfig);
 
@@ -28,3 +28,6 @@ if (useEmulator) {
 }
 
 export const isEmulator = useEmulator;
+
+/** Gerçek Firebase anahtarı verilmedi mi? (demo değerleriyle giriş yapılamaz) */
+export const firebaseConfigured = true;

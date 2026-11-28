@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Pencil, Plus, Search } from 'lucide-react';
 import { t } from '@/core/i18n';
+import { useQuickNew } from '@/core/hooks/useQuickNew';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useQuerySnapshot } from '@/core/hooks/useSnapshot';
 import { formatMinorTry } from '@/core/money';
@@ -28,6 +29,7 @@ export function PartiesPage() {
   const [kind, setKind] = useState<KindFilter>('all');
   const [form, setForm] = useState<{ party?: Party } | null>(null);
   const canWrite = can('party.write');
+  useQuickNew(() => { if (canWrite) setForm({}); });
 
   const filtered = useMemo(() => {
     const q = search.trim().toLocaleLowerCase('tr-TR');

@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, Pencil, Plus } from 'lucide-react';
 import { t } from '@/core/i18n';
+import { useQuickNew } from '@/core/hooks/useQuickNew';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useQuerySnapshot } from '@/core/hooks/useSnapshot';
 import { newId } from '@/core/id';
@@ -28,6 +29,7 @@ export function CashBankPage() {
   const [transfer, setTransfer] = useState(false);
   const [form, setForm] = useState<{ account?: Account; type: 'cash' | 'bank' } | null>(null);
   const canWrite = can('finance.write');
+  useQuickNew((v) => { if (canWrite) setPay(v === 'out' ? 'out' : 'in'); });
   const cash = accounts.data.filter((a) => a.active && a.type === 'cash').reduce((s, a) => s + a.balanceMinor, 0);
   const bank = accounts.data.filter((a) => a.active && a.type === 'bank').reduce((s, a) => s + a.balanceMinor, 0);
 
