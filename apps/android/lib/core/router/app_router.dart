@@ -17,6 +17,7 @@ import '../../features/payments/payment_form_screen.dart';
 import '../../features/payments/payments_list_screen.dart';
 import '../../features/auth/no_access_screen.dart';
 import '../../features/auth/splash_screen.dart';
+import '../../features/debts/debts_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/invoices/invoice_detail_screen.dart';
 import '../../features/invoices/invoice_form_screen.dart';
@@ -166,6 +167,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/reports/:kind',
         builder: (_, st) => ReportScreen(kind: st.pathParameters['kind']!),
       ),
+      GoRoute(path: '/debts', builder: (_, __) => const DebtsScreen()),
       GoRoute(path: '/sync', builder: (_, __) => const SyncQueueScreen()),
       GoRoute(
         path: '/accounts',

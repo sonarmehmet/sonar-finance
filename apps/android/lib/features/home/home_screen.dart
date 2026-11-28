@@ -101,6 +101,12 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const Divider(),
                 _ModuleTile(
+                  icon: LucideIcons.scale,
+                  label: s('menu.debts'),
+                  onTap: () => context.push('/debts'),
+                ),
+                const Divider(),
+                _ModuleTile(
                   icon: LucideIcons.package,
                   label: s('menu.stock'),
                   onTap: () => context.push('/products'),
