@@ -745,6 +745,9 @@
     "confirmTitle": "{n} işlem onayınızı bekliyor",
     "approveAll": "Onayla",
     "reject": "Reddet",
-    "tooManySteps": "İşlem çok uzadı, durduruldu. Lütfen isteği daha küçük parçalara bölün."
+    "tooManySteps": "İşlem çok uzadı, durduruldu. Lütfen isteği daha küçük parçalara bölün.",
+    "fetchModels": "Modelleri getir",
+    "loadingModels": "Modeller getiriliyor...",
+    "noModels": "Bu anahtarla kullanılabilir model bulunamadı"
   }
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, Check, Send, Settings2, Trash2, X } from 'lucide-react';
 import { t } from '@/core/i18n';
 import { useAuth } from '@/core/auth/AuthProvider';
-import { callModel, DEFAULT_MODELS, loadConfig, saveConfig, toolResultsTurn, userTurn, type AiConfig, type History, type Provider, type ToolCall, type ToolResult } from '@/services/ai/providers';
+import { callModel, DEFAULT_MODELS, listGeminiModels, loadConfig, saveConfig, toolResultsTurn, userTurn, type AiConfig, type History, type Provider, type ToolCall, type ToolResult } from '@/services/ai/providers';
 import { describeCall, isWrite, runTool, TOOLS } from '@/services/ai/tools';
 
 type Item =
@@ -30,11 +30,18 @@ export function AssistantPage() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
+  const [models, setModels] = useState<string[]>([]);
+  const [modelMsg, setModelMsg] = useState('');
   const history = useRef<History>([]);
   const endRef = useRef<HTMLDivElement>(null);
   const ctx = useMemo(() => ({ companyId: companyId!, uid, can: (p: 'invoice.write' | 'finance.write') => can(p) }), [companyId, uid, can]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [items, pending]);
 
+  async function fetchModels() {
+    setModelMsg(t('assistant.loadingModels'));
+    try { const m = await listGeminiModels(cfg.apiKey); setModels(m); setModelMsg(m.length ? '' : t('assistant.noModels')); }
+    catch (e) { setModelMsg((e as Error).message); }
+  }
   const update = (c: AiConfig) => { setCfg(c); saveConfig(c); };
   const add = (i: Item) => setItems((x) => [...x, i]);
 
@@ -95,7 +102,13 @@ export function AssistantPage() {
             <div className="field"><label>{t('assistant.provider')}</label>
               <select value={cfg.provider} onChange={(e) => { const p = e.target.value as Provider; update({ ...cfg, provider: p, model: DEFAULT_MODELS[p] }); }}>
                 <option value="gemini">Google Gemini ({t('assistant.freeTier')})</option><option value="claude">Anthropic Claude</option></select></div>
-            <div className="field"><label>{t('assistant.model')}</label><input value={cfg.model} onChange={(e) => update({ ...cfg, model: e.target.value })} /></div>
+            <div className="field"><label>{t('assistant.model')}</label>
+              {models.length > 0
+                ? <select value={cfg.model} onChange={(e) => update({ ...cfg, model: e.target.value })}>{!models.includes(cfg.model) && <option value={cfg.model}>{cfg.model}</option>}{models.map((m) => <option key={m} value={m}>{m}</option>)}</select>
+                : <input value={cfg.model} onChange={(e) => update({ ...cfg, model: e.target.value })} />}
+              {cfg.provider === 'gemini' && <button type="button" className="btn secondary sm" style={{ alignSelf: 'flex-start' }} disabled={!cfg.apiKey} onClick={() => void fetchModels()}>{t('assistant.fetchModels')}</button>}
+              {modelMsg && <span className="sub">{modelMsg}</span>}
+            </div>
           </div>
           <div className="field"><label>{t('assistant.apiKey')}</label>
             <input type="password" autoComplete="off" value={cfg.apiKey} onChange={(e) => update({ ...cfg, apiKey: e.target.value.trim() })} placeholder={cfg.provider === 'gemini' ? 'AIza...' : 'sk-ant-...'} /></div>
