@@ -112,8 +112,7 @@ class _PartiesListScreenState extends ConsumerState<PartiesListScreen> {
                       child: ListView.separated(
                         padding: EdgeInsets.fromLTRB(pad, 0, pad, 96),
                         itemCount: list.length,
-                        separatorBuilder: (_, __) =>
-                            SizedBox(height: t.spacing('sm')),
+                        separatorBuilder: (_, __) => const SizedBox.shrink(),
                         itemBuilder: (_, i) => _PartyTile(party: list[i]),
                       ),
                     ),

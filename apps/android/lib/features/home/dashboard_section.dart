@@ -1,19 +1,101 @@
+import 'dart:ui' show FontFeature;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/date/date_utils.dart';
 import '../../core/money/money.dart';
 import '../../core/providers.dart';
 import '../../core/widgets/common.dart';
 import '../../core/widgets/date_field.dart' show addDaysIso;
+import '../../core/widgets/ui.dart';
 import '../../data/models/expense.dart';
 import '../../data/models/invoice.dart';
 import '../../data/models/payment.dart';
 import '../../data/models/summary.dart';
 import '../../data/repositories/summary_repository.dart';
 
-/// Genel Bakis (docs/08 §2-§3): kartlar, net pozisyon, 12 aylik grafik, listeler.
+/// Ana sayfa ust karti: net pozisyon + kasa/banka/alacak/borc (docs/08 §2).
+class NetPositionHero extends ConsumerWidget {
+  const NetPositionHero({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(tokensProvider);
+    final s = ref.watch(stringsProvider);
+    final sum = ref.watch(summaryProvider).valueOrNull ?? const Summary();
+    final onNavy = Colors.white;
+    final muted = const Color(0xFF9FB0C8);
+
+    Widget stat(String label, int minor, {Color? color, VoidCallback? onTap}) {
+      return Expanded(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: TextStyle(fontSize: 11, color: muted)),
+              const SizedBox(height: 3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  formatMinorTry(minor),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: color ?? onNavy,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(s('overview.netPosition'), style: TextStyle(fontSize: 12, color: muted)),
+      const SizedBox(height: 4),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text(
+          formatMinorTry(sum.netPosition),
+          style: TextStyle(
+            fontSize: t.fontSize('headline'),
+            fontWeight: FontWeight.w800,
+            color: sum.netPosition < 0 ? const Color(0xFFFCA5A5) : onNavy,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Row(children: [
+          stat(s('dashboard.totalCash'), sum.cashMinor, onTap: () => context.push('/accounts')),
+          stat(s('dashboard.totalBank'), sum.bankMinor, onTap: () => context.push('/accounts')),
+          stat(s('dashboard.totalReceivable'), sum.receivableMinor,
+              color: const Color(0xFF86EFAC), onTap: () => context.push('/debts')),
+          stat(s('dashboard.totalPayable'), sum.payableMinor,
+              color: const Color(0xFFFCA5A5), onTap: () => context.push('/debts')),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Genel Bakis govdesi: bu ay gelir/gider, 12 aylik grafik, vade listeleri, son islemler.
 class DashboardSection extends ConsumerWidget {
   const DashboardSection({super.key});
 
@@ -26,30 +108,42 @@ class DashboardSection extends ConsumerWidget {
     final cur = sum.month(now);
     final prev = sum.month(shiftMonth(now, -1));
 
-    Widget card(String label, int minor, {int? change, bool hasChange = false, VoidCallback? onTap}) {
-      String? chg;
-      if (hasChange) chg = change == null ? '—' : formatBp(change);
-      return Card(
-        child: InkWell(
-          onTap: onTap,
+    Widget kpi(String label, int minor, IconData icon, String colorKey, int? change) {
+      final c = t.color(colorKey);
+      return Expanded(
+        child: Card(
           child: Padding(
             padding: EdgeInsets.all(t.spacing('md')),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: TextStyle(fontSize: t.fontSize('caption'), color: t.color('textSecondary'))),
-              SizedBox(height: t.spacing('xs')),
+              Row(children: [
+                IconBadge(icon: icon, color: c, size: 30),
+                SizedBox(width: t.spacing('sm')),
+                Expanded(
+                  child: Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: t.fontSize('caption'), color: t.color('textSecondary'))),
+                ),
+              ]),
+              SizedBox(height: t.spacing('sm')),
               FittedBox(
                 fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
                 child: MoneyText(minor,
                     style: TextStyle(fontSize: t.fontSize('bodyLg'), fontWeight: t.fontWeight('bold'))),
               ),
-              if (chg != null)
-                Text(chg,
-                    style: TextStyle(
-                      fontSize: t.fontSize('caption'),
-                      color: change == null
-                          ? t.color('textSecondary')
-                          : t.color(change >= 0 ? 'positive' : 'negative'),
-                    )),
+              const SizedBox(height: 2),
+              Text(
+                change == null ? '—' : formatBp(change),
+                style: TextStyle(
+                  fontSize: t.fontSize('caption'),
+                  fontWeight: t.fontWeight('semibold'),
+                  color: change == null
+                      ? t.color('textSecondary')
+                      // gelirde artis iyi, giderde artis kotu: renk cagiran tarafca belirlenir
+                      : t.color(change >= 0 ? 'positive' : 'negative'),
+                ),
+              ),
             ]),
           ),
         ),
@@ -57,61 +151,45 @@ class DashboardSection extends ConsumerWidget {
     }
 
     int? chgOf(int a, int b) => changeBp(a, b, roundHalfUp);
-
     final months = [for (var i = 11; i >= 0; i--) shiftMonth(now, -i)];
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        childAspectRatio: 2.1,
-        mainAxisSpacing: t.spacing('sm'),
-        crossAxisSpacing: t.spacing('sm'),
-        children: [
-          card(s('dashboard.totalCash'), sum.cashMinor, onTap: () => context.push('/accounts')),
-          card(s('dashboard.totalBank'), sum.bankMinor, onTap: () => context.push('/accounts')),
-          card(s('dashboard.totalReceivable'), sum.receivableMinor),
-          card(s('dashboard.totalPayable'), sum.payableMinor),
-          card(s('dashboard.monthIncome'), cur.income,
-              hasChange: true, change: chgOf(cur.income, prev.income)),
-          card(s('dashboard.monthExpense'), cur.expense,
-              hasChange: true, change: chgOf(cur.expense, prev.expense)),
-        ],
-      ),
-      Card(
-        child: ListTile(
-          title: Text(s('dashboard.netPosition')),
-          trailing: MoneyText(sum.netPosition,
-              signed: true, style: TextStyle(fontWeight: t.fontWeight('bold'))),
-        ),
-      ),
-      SizedBox(height: t.spacing('sm')),
-      Text(s('dashboard.incomeExpenseChart'),
-          style: TextStyle(fontWeight: t.fontWeight('semibold'))),
-      SizedBox(height: t.spacing('sm')),
-      SizedBox(
-        height: 150,
-        child: CustomPaint(
-          painter: _BarsPainter(
-            months: months,
-            a: [for (final m in months) sum.month(m).income],
-            b: [for (final m in months) sum.month(m).expense],
-            colorA: t.color('positive'),
-            colorB: t.color('negative'),
-            labelColor: t.color('textSecondary'),
-          ),
-          size: Size.infinite,
-        ),
-      ),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        _Legend(color: t.color('positive'), label: s('report.income')),
-        SizedBox(width: t.spacing('lg')),
-        _Legend(color: t.color('negative'), label: s('report.expense')),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        kpi(s('dashboard.monthIncome'), cur.income, LucideIcons.trendingUp, 'positive',
+            chgOf(cur.income, prev.income)),
+        SizedBox(width: t.spacing('sm')),
+        kpi(s('dashboard.monthExpense'), cur.expense, LucideIcons.trendingDown, 'negative',
+            chgOf(cur.expense, prev.expense)),
       ]),
-      SizedBox(height: t.spacing('lg')),
+      SectionTitle(s('overview.incomeExpense')),
+      Card(
+        child: Padding(
+          padding: EdgeInsets.all(t.spacing('md')),
+          child: Column(children: [
+            SizedBox(
+              height: 150,
+              child: CustomPaint(
+                painter: _BarsPainter(
+                  months: months,
+                  a: [for (final m in months) sum.month(m).income],
+                  b: [for (final m in months) sum.month(m).expense],
+                  colorA: t.color('positive'),
+                  colorB: t.color('negative'),
+                  labelColor: t.color('textSecondary'),
+                ),
+                size: Size.infinite,
+              ),
+            ),
+            SizedBox(height: t.spacing('sm')),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              _Legend(color: t.color('positive'), label: s('report.income')),
+              SizedBox(width: t.spacing('lg')),
+              _Legend(color: t.color('negative'), label: s('report.expense')),
+            ]),
+          ]),
+        ),
+      ),
       const _DueLists(),
-      SizedBox(height: t.spacing('lg')),
       const _RecentList(),
     ]);
   }
@@ -198,20 +276,18 @@ class _DueLists extends ConsumerWidget {
     Widget section(String title, List<Invoice> list) {
       if (list.isEmpty) return const SizedBox.shrink();
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: EdgeInsets.only(top: t.spacing('md'), bottom: t.spacing('xs')),
-          child: Text(title, style: TextStyle(fontWeight: t.fontWeight('semibold'))),
-        ),
-        for (final i in list)
-          Card(
-            child: ListTile(
-              dense: true,
-              title: Text('${i.partyName} · ${i.number ?? ''}'),
-              subtitle: Text(i.dueDate),
-              trailing: MoneyText(i.remainingMinor,
-                  style: TextStyle(color: late(i) ? t.color('negative') : null)),
-              onTap: () => context.push('/invoices/${i.id}'),
-            ),
+        SectionTitle(title),
+        for (final i in list.take(5))
+          RowCard(
+            icon: late(i) ? LucideIcons.clockAlert : LucideIcons.calendarClock,
+            color: late(i) ? t.color('negative') : t.color('info'),
+            title: i.partyName,
+            subtitle: '${i.number ?? ''} · ${i.dueDate}',
+            trailing: MoneyText(i.remainingMinor,
+                style: TextStyle(
+                    fontWeight: t.fontWeight('bold'),
+                    color: late(i) ? t.color('negative') : null)),
+            onTap: () => context.push('/invoices/${i.id}'),
           ),
       ]);
     }
@@ -234,7 +310,7 @@ class _RecentList extends ConsumerWidget {
     final inv = ref.watch(recentInvoicesProvider).valueOrNull ?? const <Invoice>[];
     final pay = ref.watch(recentPaymentsProvider).valueOrNull ?? const <Payment>[];
     final exp = ref.watch(recentExpensesProvider).valueOrNull ?? const <Expense>[];
-    final rows = <({DateTime at, String label, String sub, int minor, String route})>[
+    final rows = <({DateTime at, String label, String sub, int minor, String route, IconData icon, String color})>[
       for (final i in inv)
         (
           at: i.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
@@ -242,6 +318,8 @@ class _RecentList extends ConsumerWidget {
           sub: i.partyName,
           minor: i.totalMinor,
           route: '/invoices/${i.id}',
+          icon: LucideIcons.fileText,
+          color: 'accent',
         ),
       for (final p in pay)
         (
@@ -250,6 +328,8 @@ class _RecentList extends ConsumerWidget {
           sub: p.partyName,
           minor: p.amountMinor,
           route: '/payments/${p.id}',
+          icon: p.isIn ? LucideIcons.arrowDownLeft : LucideIcons.arrowUpRight,
+          color: p.isIn ? 'positive' : 'negative',
         ),
       for (final e in exp)
         (
@@ -258,22 +338,22 @@ class _RecentList extends ConsumerWidget {
           sub: s('expenseCategory.${e.categoryId}'),
           minor: e.amountMinor,
           route: '/expenses',
+          icon: LucideIcons.receipt,
+          color: 'warning',
         ),
     ]..sort((x, y) => y.at.compareTo(x.at));
-    final top = rows.take(10).toList();
+    final top = rows.take(8).toList();
     if (top.isEmpty) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(s('dashboard.recent'), style: TextStyle(fontWeight: t.fontWeight('semibold'))),
-      SizedBox(height: t.spacing('xs')),
+      SectionTitle(s('dashboard.recent')),
       for (final r in top)
-        Card(
-          child: ListTile(
-            dense: true,
-            title: Text(r.label),
-            subtitle: Text(r.sub),
-            trailing: MoneyText(r.minor),
-            onTap: () => context.push(r.route),
-          ),
+        RowCard(
+          icon: r.icon,
+          color: t.color(r.color),
+          title: r.label,
+          subtitle: r.sub,
+          trailing: MoneyText(r.minor, style: TextStyle(fontWeight: t.fontWeight('bold'))),
+          onTap: () => context.push(r.route),
         ),
     ]);
   }

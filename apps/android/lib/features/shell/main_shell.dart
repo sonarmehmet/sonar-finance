@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import '../sync/connection_banner.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/providers.dart';
+import '../sync/connection_banner.dart';
+import 'quick_actions.dart';
 
-/// Alt menu (docs: mobileNav): Ana Sayfa, Islemler, Projeler, Raporlar, Profil.
+/// Alt menu: Ana Sayfa, Islemler, [+ Yeni], Projeler, Raporlar, Profil.
 class MainShell extends ConsumerWidget {
   const MainShell({super.key, required this.shell});
 
@@ -14,39 +15,84 @@ class MainShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(tokensProvider);
     final s = ref.watch(stringsProvider);
+
+    final tabs = <(IconData, String)>[
+      (LucideIcons.house, s('mobileNav.home')),
+      (LucideIcons.arrowLeftRight, s('mobileNav.transactions')),
+      (LucideIcons.briefcase, s('mobileNav.projects')),
+      (LucideIcons.chartColumn, s('mobileNav.reports')),
+      (LucideIcons.user, s('mobileNav.profile')),
+    ];
+
+    Widget item(int i) {
+      final selected = shell.currentIndex == i;
+      final color = selected ? t.color('accent') : t.color('textSecondary');
+      return Expanded(
+        child: InkWell(
+          // Aktif sekmeye tekrar basinca o sekmenin basina don.
+          onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(tabs[i].$1, size: 22, color: color),
+            const SizedBox(height: 3),
+            Text(
+              tabs[i].$2,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: color,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ]),
+        ),
+      );
+    }
 
     return Scaffold(
       body: Column(children: [const ConnectionBanner(), Expanded(child: shell)]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => shell.goBranch(
-          i,
-          // Aktif sekmeye tekrar basinca o sekmenin basina don.
-          initialLocation: i == shell.currentIndex,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: t.color('card'),
+          border: Border(top: BorderSide(color: t.color('border'))),
+          boxShadow: const [BoxShadow(color: Color(0x120F172A), blurRadius: 12, offset: Offset(0, -2))],
         ),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(LucideIcons.home),
-            label: s('mobileNav.home'),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: t.bottomNavHeight,
+            child: Row(children: [
+              item(0),
+              item(1),
+              Expanded(
+                child: Center(
+                  child: Tooltip(
+                    message: s('quick.new'),
+                    child: Material(
+                      color: t.color('accent'),
+                      borderRadius: BorderRadius.circular(16),
+                      elevation: 2,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => showQuickNewSheet(context, ref),
+                        child: SizedBox(
+                          width: 50,
+                          height: 44,
+                          child: Icon(LucideIcons.plus, color: t.color('onAccent'), size: 26),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              item(2),
+              item(3),
+              item(4),
+            ]),
           ),
-          NavigationDestination(
-            icon: const Icon(LucideIcons.arrowLeftRight),
-            label: s('mobileNav.transactions'),
-          ),
-          NavigationDestination(
-            icon: const Icon(LucideIcons.briefcase),
-            label: s('mobileNav.projects'),
-          ),
-          NavigationDestination(
-            icon: const Icon(LucideIcons.barChart3),
-            label: s('mobileNav.reports'),
-          ),
-          NavigationDestination(
-            icon: const Icon(LucideIcons.user),
-            label: s('mobileNav.profile'),
-          ),
-        ],
+        ),
       ),
     );
   }

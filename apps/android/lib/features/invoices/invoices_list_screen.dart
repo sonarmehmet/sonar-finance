@@ -97,7 +97,7 @@ class _InvoicesListScreenState extends ConsumerState<InvoicesListScreen> {
                 return ListView.separated(
                   padding: EdgeInsets.fromLTRB(pad, t.spacing('sm'), pad, 96),
                   itemCount: list.length + (canLoadMore ? 1 : 0),
-                  separatorBuilder: (_, __) => SizedBox(height: t.spacing('sm')),
+                  separatorBuilder: (_, __) => const SizedBox.shrink(),
                   itemBuilder: (_, i) {
                     if (i == list.length) {
                       return TextButton(

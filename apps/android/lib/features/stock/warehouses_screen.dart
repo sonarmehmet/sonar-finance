@@ -58,7 +58,7 @@ class WarehousesScreen extends ConsumerWidget {
               96,
             ),
             itemCount: list.length,
-            separatorBuilder: (_, __) => SizedBox(height: t.spacing('sm')),
+            separatorBuilder: (_, __) => const SizedBox.shrink(),
             itemBuilder: (_, i) {
               final w = list[i];
               return Opacity(
