@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Plus, Printer, Trash2 } from 'lucide-react';
 import { t } from '@/core/i18n';
 import { useAuth } from '@/core/auth/AuthProvider';
@@ -54,7 +54,10 @@ function InvoiceForm({ initial }: { initial: InvoiceDraft | null }) {
   const projects = useQuerySnapshot(() => (companyId ? projectsQuery(companyId) : null), [companyId], projectFromDoc);
   const warehouses = useQuerySnapshot(() => (companyId ? warehousesQuery(companyId) : null), [companyId], warehouseFromDoc);
 
-  const base = useMemo(() => initial ?? blankDraft('sales'), [initial, defaultVat]);
+  const [sp] = useSearchParams();
+  const qType = sp.get('type');
+  const startType: InvoiceType = qType === 'purchase' || qType === 'sales_return' || qType === 'purchase_return' ? qType : 'sales';
+  const base = useMemo(() => initial ?? blankDraft(startType), [initial, defaultVat, startType]);
   const [type, setType] = useState<InvoiceType>(base.type);
   const [partyId, setPartyId] = useState(base.partyId);
   const [issueDate, setIssueDate] = useState(base.issueDate);

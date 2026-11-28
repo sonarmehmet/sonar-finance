@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { t } from '@/core/i18n';
+import { useQuickNew } from '@/core/hooks/useQuickNew';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useQuerySnapshot } from '@/core/hooks/useSnapshot';
 import { useDocSnapshot } from '@/core/hooks/useDocSnapshot';
@@ -27,6 +28,7 @@ export function ExpensesPage() {
   const [tab, setTab] = useState<Tab>('expenses');
   const [max, setMax] = useState(PAGE);
   const [dialog, setDialog] = useState(false);
+  useQuickNew(() => { if (can('finance.write')) setDialog(true); });
   const [cancelId, setCancelId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();

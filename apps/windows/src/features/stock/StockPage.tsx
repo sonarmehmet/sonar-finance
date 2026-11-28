@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { t } from '@/core/i18n';
+import { useQuickNew } from '@/core/hooks/useQuickNew';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useQuerySnapshot } from '@/core/hooks/useSnapshot';
 import { formatMilli, formatMinorTry, mulDiv } from '@/core/money';
@@ -66,6 +67,7 @@ function ProductsTab({ products, loading, error, levels, warehouses, canWrite }:
   const [filter, setFilter] = useState<Filter>('all');
   const [dialog, setDialog] = useState<{ product?: Product } | null>(null);
   const [action, setAction] = useState<StockAction | null>(null);
+  useQuickNew(() => { if (canWrite) setDialog({}); });
   const whName = useMemo(() => new Map(warehouses.map((w) => [w.id, w.name])), [warehouses]);
   const byProduct = useMemo(() => {
     const m = new Map<string, string>();

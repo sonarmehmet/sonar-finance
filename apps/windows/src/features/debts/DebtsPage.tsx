@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FileSpreadsheet, Plus } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { t } from '@/core/i18n';
+import { useQuickNew } from '@/core/hooks/useQuickNew';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useQuerySnapshot } from '@/core/hooks/useSnapshot';
 import { addDays, formatDateTr } from '@/core/dates';
@@ -45,6 +46,7 @@ export function DebtsPage() {
   const [tab, setTab] = useState<Tab>('receivable');
   const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
+  useQuickNew(() => { if (can('invoice.write')) setAdding(true); });
   const parties = useQuerySnapshot(() => (companyId ? partiesQuery(companyId) : null), [companyId], partyFromDoc);
   const due = useQuerySnapshot(() => (companyId ? dueInvoicesQuery(companyId) : null), [companyId], invoiceFromDoc);
 

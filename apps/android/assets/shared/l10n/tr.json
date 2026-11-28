@@ -624,5 +624,42 @@
     "newParty": "Yeni açılacak",
     "saved": "Kaydedildi",
     "waiting": "Bekliyor"
+  },
+  "quick": {
+    "new": "Yeni",
+    "salesInvoice": "Satış Faturası",
+    "purchaseInvoice": "Alış Faturası",
+    "collection": "Tahsilat",
+    "payment": "Ödeme",
+    "expense": "Gider",
+    "debt": "Borç / Alacak",
+    "party": "Cari Hesap",
+    "product": "Ürün",
+    "title": "Hızlı İşlemler"
+  },
+  "search": {
+    "pages": "Sayfalar",
+    "none": "Sonuç bulunamadı"
+  },
+  "notify": {
+    "title": "Bildirimler",
+    "none": "Yaklaşan veya geciken ödeme yok",
+    "late": "Vadesi geçti",
+    "soon": "Vade",
+    "all": "Tüm borç / alacakları gör"
+  },
+  "crumb": {
+    "home": "Ana Sayfa",
+    "new": "Yeni",
+    "edit": "Düzenle",
+    "detail": "Detay",
+    "back": "Geri"
+  },
+  "menuGroup": {
+    "commerce": "Ticaret",
+    "finance": "Finans",
+    "stock": "Stok",
+    "analysis": "Analiz",
+    "admin": "Yönetim"
   }
 }

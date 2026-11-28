@@ -12,6 +12,7 @@ import { paymentFromDoc } from '@/data/finance';
 import { dueInvoicesQuery, recentExpensesQuery, recentInvoicesQuery, recentPaymentsQuery, statsRef } from '@/data/repositories';
 import { ColumnChart, Sparkline } from '@/components/charts';
 import { Kpi } from '@/components/ui';
+import { QUICK_ACTIONS } from '@/app/quickActions';
 
 interface Month { incomeMinor: number; expenseMinor: number; inMinor: number; outMinor: number }
 const ZERO: Month = { incomeMinor: 0, expenseMinor: 0, inMinor: 0, outMinor: 0 };
@@ -28,7 +29,7 @@ function lastMonths(n: number, today: string): string[] {
 const change = (cur: number, prev: number): string | null => (prev === 0 ? null : `${cur >= prev ? '+' : ''}${(((cur - prev) / Math.abs(prev)) * 100).toFixed(1).replace('.', ',')}%`);
 
 export function OverviewPage() {
-  const { companyId } = useAuth();
+  const { companyId, can } = useAuth();
   const navigate = useNavigate();
   const today = todayIso();
   const stats = useDocSnapshot(companyId ? statsRef(companyId) : null, `${companyId}`, (_, x) => x);
@@ -76,6 +77,10 @@ export function OverviewPage() {
 
   return (
     <>
+      <div className="quick-row">
+        {QUICK_ACTIONS.filter((a) => can(a.perm)).slice(0, 6).map((a) => { const Icon = a.icon; return (
+          <button key={a.key} className="quick-tile" onClick={() => navigate(a.to)}><Icon size={18} />{t(`quick.${a.key}`)}</button>); })}
+      </div>
       <div className="kpis" style={{ marginBottom: 'var(--s-lg)' }}>
         {card(t('dashboard.totalCash'), cash)}{card(t('dashboard.totalBank'), bank)}
         {card(t('dashboard.totalReceivable'), recv)}{card(t('dashboard.totalPayable'), pay)}
