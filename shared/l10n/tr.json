@@ -591,7 +591,16 @@
     "next30": "Önümüzdeki 30 gün",
     "excel": "Excel'e aktar",
     "exportHead": "SONAR FINANCE – Borç / Alacak",
-    "agingNote": "Vade analizi, ödemesi bekleyen ilk 100 faturayı kapsar. Alacak: bize borçlu olanlar, Borç: bizim borçlu olduklarımız."
+    "agingNote": "Vade analizi, ödemesi bekleyen ilk 100 faturayı kapsar. Alacak: bize borçlu olanlar, Borç: bizim borçlu olduklarımız.",
+    "add": "Borç / Alacak Ekle",
+    "receivableHelp": "Alacak (bana borçlu)",
+    "payableHelp": "Borç (ben borçluyum)",
+    "desc": "Açıklama",
+    "errName": "Cari adı yazın",
+    "errAmount": "Tutar geçersiz",
+    "manualNote": "Elle girilen borç/alacak kaydı",
+    "manualLine": "Borç/alacak kaydı",
+    "addNote": "Cari kayıtlı değilse otomatik açılır. Kayıt, KDV'siz tek kalemli fatura olarak bakiyeye ve vade listesine işlenir. Ödeme gelince Tahsilat/Ödeme ekranından kapatılır."
   },
   "import": {
     "title": "Toplu Fatura Aktarma",

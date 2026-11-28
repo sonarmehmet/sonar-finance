@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, Plus } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { t } from '@/core/i18n';
 import { useAuth } from '@/core/auth/AuthProvider';
@@ -10,6 +10,7 @@ import { formatMinorTry, todayIso } from '@/core/money';
 import { partyFromDoc, type Party } from '@/data/models';
 import { invoiceFromDoc, remainingMinor, type Invoice } from '@/data/invoice';
 import { dueInvoicesQuery, partiesQuery } from '@/data/repositories';
+import { AddDebtDialog } from './AddDebtDialog';
 import { EmptyState, ErrorState, Kpi, LoadingState, Tabs } from '@/components/ui';
 
 type Tab = 'receivable' | 'payable' | 'aging';
@@ -38,11 +39,12 @@ function ageBuckets(open: Invoice[], today: string): Bucket[] {
 }
 
 export function DebtsPage() {
-  const { companyId } = useAuth();
+  const { companyId, can } = useAuth();
   const navigate = useNavigate();
   const today = todayIso();
   const [tab, setTab] = useState<Tab>('receivable');
   const [search, setSearch] = useState('');
+  const [adding, setAdding] = useState(false);
   const parties = useQuerySnapshot(() => (companyId ? partiesQuery(companyId) : null), [companyId], partyFromDoc);
   const due = useQuerySnapshot(() => (companyId ? dueInvoicesQuery(companyId) : null), [companyId], invoiceFromDoc);
 
@@ -101,6 +103,7 @@ export function DebtsPage() {
         <h2 style={{ margin: 0 }}>{t('debts.title')}</h2>
         <div className="spacer" />
         <input className="plain-search" placeholder={t('common.search')} value={search} onChange={(e) => setSearch(e.target.value)} />
+        {can('invoice.write') && <button className="btn" onClick={() => setAdding(true)}><Plus size={16} />{t('debts.add')}</button>}
         <button className="btn secondary" onClick={exportExcel}><FileSpreadsheet size={16} />{t('debts.excel')}</button>
       </div>
       <div className="kpis">
@@ -151,6 +154,7 @@ export function DebtsPage() {
               )
         )}
       </div>
+      {adding && <AddDebtDialog parties={parties.data} onClose={() => setAdding(false)} />}
     </div>
   );
 }
