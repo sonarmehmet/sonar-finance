@@ -34,7 +34,7 @@ export function LoginPage({ initialError }: { initialError?: string }) {
   return (
     <div className="login-wrap">
       <form className="card login" onSubmit={submit}>
-        <img className="login-logo" src="/logo-mark.png" alt="SM" />
+        <img className="login-logo" src="/app-icon.png" alt="SM" />
         <h2>{t('auth.title')}</h2>
         <div className="sub">{t('auth.subtitle')}</div>
         {!firebaseConfigured && <div className="error" role="alert">{t('auth.notConfigured')}</div>}

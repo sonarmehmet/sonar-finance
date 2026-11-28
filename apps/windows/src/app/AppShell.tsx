@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ArrowLeft, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Sun } from 'lucide-react';
 import { t } from '@/core/i18n';
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useConnectionState } from '@/core/connection';
+import { getTheme, setTheme, type ThemeMode } from '@/core/tokens';
 import { NAV } from './nav';
 import { GlobalSearch } from './GlobalSearch';
 import { NewMenu } from './NewMenu';
@@ -22,6 +23,8 @@ function subLabel(pathname: string, sectionPath: string): string | null {
 
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
+  const [mode, setMode] = useState<ThemeMode>(getTheme());
+  const flip = () => { const next: ThemeMode = mode === 'light' ? 'dark' : 'light'; setTheme(next); setMode(next); };
   const { state, signOut } = useAuth();
   const conn = useConnectionState();
   const loc = useLocation();
@@ -89,6 +92,7 @@ export function AppShell() {
           <span className="badge" title={t(`connection.${conn}`)}><span className={`dot ${conn}`} />{t(`connection.${conn}`)}</span>
           <NewMenu />
           <Notifications />
+          <button className="icon-btn theme-btn" onClick={flip} title={t('crumb.theme')} aria-label={t('crumb.theme')}>{mode === 'light' ? <Moon size={20} /> : <Sun size={20} />}</button>
           <span className="crumb">{name}</span>
           <button className="icon-btn" onClick={() => void signOut()} aria-label={t('auth.signOut')} title={t('auth.signOut')}><LogOut size={20} /></button>
         </header>

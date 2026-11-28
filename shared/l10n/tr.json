@@ -653,7 +653,8 @@
     "new": "Yeni",
     "edit": "Düzenle",
     "detail": "Detay",
-    "back": "Geri"
+    "back": "Geri",
+    "theme": "Açık / Koyu tema"
   },
   "menuGroup": {
     "commerce": "Ticaret",
