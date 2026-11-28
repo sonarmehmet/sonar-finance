@@ -128,8 +128,7 @@ class _ProductsListScreenState extends ConsumerState<ProductsListScreen> {
                     : ListView.separated(
                         padding: EdgeInsets.fromLTRB(pad, t.spacing('sm'), pad, 96),
                         itemCount: list.length,
-                        separatorBuilder: (_, __) =>
-                            SizedBox(height: t.spacing('sm')),
+                        separatorBuilder: (_, __) => const SizedBox.shrink(),
                         itemBuilder: (_, i) => _ProductTile(product: list[i]),
                       ),
               ),

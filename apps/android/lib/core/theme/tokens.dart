@@ -6,9 +6,14 @@ import 'package:flutter/painting.dart';
 /// `shared/design-tokens.json` (sozlesme v1) okuyucusu.
 /// Kodda sabit renk/olcu yazilmaz; hepsi buradan gelir.
 class SonarTokens {
-  SonarTokens._(this._raw);
+  SonarTokens._(this._raw, [this.isLight = false]);
 
   final Map<String, dynamic> _raw;
+
+  /// true: `light` bolumu renkleri uygulanir (belirtilmeyenler koyu degerdir).
+  final bool isLight;
+
+  SonarTokens forBrightness({required bool light}) => SonarTokens._(_raw, light);
 
   static Future<SonarTokens> load() async {
     final text = await rootBundle.loadString('assets/shared/design-tokens.json');
@@ -25,7 +30,14 @@ class SonarTokens {
     return Color(int.parse('FF$h', radix: 16));
   }
 
-  Color color(String name) => parseHex(_section('color')[name] as String);
+  Color color(String name) {
+    if (isLight) {
+      final l = (_raw['light'] as Map?)?['color'] as Map?;
+      final v = l?[name];
+      if (v != null) return parseHex(v as String);
+    }
+    return parseHex(_section('color')[name] as String);
+  }
 
   /// Durum anahtarlari: paid, partial, pending, overdue, draft, cancelled.
   Color statusColor(String key) =>

@@ -5,11 +5,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/auth/auth_providers.dart';
 import '../../core/providers.dart';
-import '../invoices/invoice_widgets.dart';
+import '../../core/widgets/ui.dart';
+import '../shell/quick_actions.dart';
 import 'dashboard_section.dart';
+import 'notifications_sheet.dart';
 
-/// Ana Sayfa. Ozet kartlari (stats/summary) F5'te eklenecek;
-/// simdilik hizli islem kisayollari.
+/// Ana Sayfa: lacivert ust kart (net pozisyon), hizli islemler, ozet, grafik, vade listeleri, moduller.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -18,183 +19,170 @@ class HomeScreen extends ConsumerWidget {
     final t = ref.watch(tokensProvider);
     final s = ref.watch(stringsProvider);
     final profile = ref.watch(userProfileProvider).valueOrNull;
+    final alerts = ref.watch(dueAlertsProvider).length;
     final pad = t.screenPadding;
+    final actions = quickActionsFor(profile);
 
-    void soon() {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(s('common.comingSoon'))));
+    Widget headerButton(IconData icon, VoidCallback onTap, {int badge = 0, String? tooltip}) {
+      return Stack(clipBehavior: Clip.none, children: [
+        IconButton(
+          tooltip: tooltip,
+          onPressed: onTap,
+          icon: Icon(icon, color: Colors.white, size: 22),
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.10),
+            minimumSize: const Size(42, 42),
+          ),
+        ),
+        if (badge > 0)
+          Positioned(
+            right: 2,
+            top: 2,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              decoration: BoxDecoration(
+                color: t.color('negative'),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(badge > 9 ? '9+' : '$badge',
+                  style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+            ),
+          ),
+      ]);
     }
 
-    final canInvoice = profile?.can('invoice.write') ?? false;
-    final actions = <(IconData, String, VoidCallback)>[
-      (
-        LucideIcons.fileText,
-        s('quickActions.invoice'),
-        canInvoice ? () => showNewInvoiceTypeSheet(context, ref) : soon,
-      ),
-      (
-        LucideIcons.banknote,
-        s('quickActions.collection'),
-        (profile?.can('finance.write') ?? false)
-            ? () => context.push('/payments/new?direction=in')
-            : soon,
-      ),
-      (
-        LucideIcons.receipt,
-        s('quickActions.expense'),
-        (profile?.can('finance.write') ?? false) ? () => context.push('/expenses/new') : soon,
-      ),
-      (
-        LucideIcons.folderPlus,
-        s('quickActions.project'),
-        (profile?.can('project.write') ?? false) ? () => context.push('/projects/new') : soon,
-      ),
+    final name = (profile?.displayName.isNotEmpty ?? false) ? profile!.displayName : (profile?.email ?? '');
+
+    final modules = <(IconData, String, String, String)>[
+      (LucideIcons.fileText, s('menu.invoices'), '/invoices', 'accent'),
+      (LucideIcons.users, s('menu.parties'), '/parties', 'info'),
+      (LucideIcons.scale, s('menu.debts'), '/debts', 'warning'),
+      (LucideIcons.landmark, s('menu.cashBank'), '/accounts', 'positive'),
+      (LucideIcons.banknote, s('payment.list'), '/payments', 'positive'),
+      (LucideIcons.receipt, s('expense.title'), '/expenses', 'negative'),
+      (LucideIcons.package, s('menu.stock'), '/products', 'accent'),
+      (LucideIcons.warehouse, s('stock.warehouses'), '/warehouses', 'neutral'),
+      (LucideIcons.refreshCw, s('sync.title'), '/sync', 'info'),
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(s('mobileNav.home'))),
-      body: ListView(
-        padding: EdgeInsets.all(pad),
-        children: [
-          if (profile != null && profile.displayName.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.only(bottom: t.spacing('lg')),
-              child: Text(
-                profile.displayName,
-                style: TextStyle(
-                  fontSize: t.fontSize('bodyLg'),
-                  color: t.color('textSecondary'),
+      body: RefreshIndicatorShim(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            // ---- Lacivert ust kart ------------------------------------------------
+            Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF0B1220), Color(0xFF14304A)],
+                ),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(pad, t.spacing('md'), pad, t.spacing('xl')),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.asset('assets/brand/logo-mark.png', width: 38, height: 38),
+                      ),
+                      SizedBox(width: t.spacing('md')),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Text('SONAR FINANCE',
+                              style: TextStyle(
+                                  color: Color(0xFF9FB0C8),
+                                  fontSize: 11,
+                                  letterSpacing: 1.2,
+                                  fontWeight: FontWeight.w700)),
+                          Text(name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                        ]),
+                      ),
+                      headerButton(LucideIcons.search, () => context.push('/search'),
+                          tooltip: s('common.search')),
+                      const SizedBox(width: 6),
+                      headerButton(LucideIcons.bell, () => showNotificationsSheet(context, ref),
+                          badge: alerts, tooltip: s('notify.title')),
+                    ]),
+                    SizedBox(height: t.spacing('xl')),
+                    const NetPositionHero(),
+                  ]),
                 ),
               ),
             ),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: t.spacing('md'),
-            crossAxisSpacing: t.spacing('md'),
-            childAspectRatio: 0.82,
-            children: [
-              for (final a in actions)
-                _QuickAction(icon: a.$1, label: a.$2, onTap: a.$3),
-            ],
-          ),
-          SizedBox(height: t.spacing('xl')),
-          const DashboardSection(),
-          SizedBox(height: t.spacing('xl')),
-          Text(
-            s('common.modules'),
-            style: TextStyle(
-              fontSize: t.fontSize('bodyLg'),
-              fontWeight: t.fontWeight('semibold'),
-            ),
-          ),
-          SizedBox(height: t.spacing('md')),
-          Card(
-            child: Column(
-              children: [
-                _ModuleTile(
-                  icon: LucideIcons.users,
-                  label: s('menu.parties'),
-                  onTap: () => context.push('/parties'),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: pad),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                // ---- Hizli islemler ---------------------------------------------------
+                if (actions.isNotEmpty) ...[
+                  SectionTitle(s('quick.title')),
+                  SizedBox(
+                    height: 96,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: actions.length,
+                      separatorBuilder: (_, __) => SizedBox(width: t.spacing('sm')),
+                      itemBuilder: (_, i) {
+                        final a = actions[i];
+                        return SizedBox(
+                          width: 92,
+                          child: FeatureTile(
+                            icon: a.icon,
+                            label: s(a.labelKey),
+                            color: t.color(a.color),
+                            onTap: () => context.push(a.route),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+                SizedBox(height: t.spacing('lg')),
+                const DashboardSection(),
+                // ---- Moduller -----------------------------------------------------
+                SectionTitle(s('common.modules')),
+                GridView.count(
+                  crossAxisCount: 3,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: t.spacing('sm'),
+                  crossAxisSpacing: t.spacing('sm'),
+                  childAspectRatio: 1.05,
+                  children: [
+                    for (final m in modules)
+                      FeatureTile(
+                        icon: m.$1,
+                        label: m.$2,
+                        color: t.color(m.$4),
+                        onTap: () => context.push(m.$3),
+                      ),
+                  ],
                 ),
-                const Divider(),
-                _ModuleTile(
-                  icon: LucideIcons.scale,
-                  label: s('menu.debts'),
-                  onTap: () => context.push('/debts'),
-                ),
-                const Divider(),
-                _ModuleTile(
-                  icon: LucideIcons.package,
-                  label: s('menu.stock'),
-                  onTap: () => context.push('/products'),
-                ),
-                const Divider(),
-                _ModuleTile(
-                  icon: LucideIcons.landmark,
-                  label: s('menu.cashBank'),
-                  onTap: () => context.push('/accounts'),
-                ),
-                const Divider(),
-                _ModuleTile(
-                  icon: LucideIcons.warehouse,
-                  label: s('stock.warehouses'),
-                  onTap: () => context.push('/warehouses'),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ModuleTile extends ConsumerWidget {
-  const _ModuleTile({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(tokensProvider);
-    return ListTile(
-      leading: Icon(icon, color: t.color('accent')),
-      title: Text(label),
-      trailing: Icon(
-        LucideIcons.chevronRight,
-        size: 18,
-        color: t.color('textSecondary'),
-      ),
-      onTap: onTap,
-    );
-  }
-}
-
-class _QuickAction extends ConsumerWidget {
-  const _QuickAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(tokensProvider);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(t.radius('card')),
-      child: Ink(
-        decoration: BoxDecoration(
-          color: t.color('card'),
-          borderRadius: BorderRadius.circular(t.radius('card')),
-          border: Border.all(color: t.color('border')),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: t.color('accent'), size: 26),
-            SizedBox(height: t.spacing('sm')),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: t.fontSize('caption')),
+                SizedBox(height: t.spacing('xxl')),
+              ]),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Asagi cekince verileri yeniler (Firestore akislari zaten canli; gorsel geri bildirim).
+class RefreshIndicatorShim extends StatelessWidget {
+  const RefreshIndicatorShim({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => RefreshIndicator(
+        onRefresh: () async => Future<void>.delayed(const Duration(milliseconds: 400)),
+        child: child,
+      );
 }

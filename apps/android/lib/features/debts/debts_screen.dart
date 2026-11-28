@@ -83,7 +83,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
               return ListView.separated(
                 padding: EdgeInsets.fromLTRB(pad, 0, pad, 32),
                 itemCount: rows.length,
-                separatorBuilder: (_, __) => SizedBox(height: t.spacing('sm')),
+                separatorBuilder: (_, __) => const SizedBox.shrink(),
                 itemBuilder: (_, i) {
                   final p = rows[i];
                   final share = total == 0 ? 0.0 : p.balanceMinor.abs() / total;

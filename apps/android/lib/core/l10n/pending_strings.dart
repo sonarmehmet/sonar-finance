@@ -282,6 +282,8 @@ const Map<String, String> kPendingStrings = {
   'report.value': 'Değer',
   'report.debit': 'Borç',
   'report.credit': 'Alacak',
+  'profile.darkTheme': 'Koyu tema',
+  'profile.appearance': 'Görünüm',
   'payment.note': 'Not',
   'payment.saved': 'İşlem kaydedildi',
   'payment.invoices': 'Dağıtılan Faturalar',
