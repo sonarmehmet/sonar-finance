@@ -62,6 +62,7 @@ class HomeScreen extends ConsumerWidget {
       (LucideIcons.receipt, s('expense.title'), '/expenses', 'negative'),
       (LucideIcons.package, s('menu.stock'), '/products', 'accent'),
       (LucideIcons.warehouse, s('stock.warehouses'), '/warehouses', 'neutral'),
+      (LucideIcons.folderKanban, s('menu.projects'), '/projects', 'accent'),
       (LucideIcons.refreshCw, s('sync.title'), '/sync', 'info'),
     ];
 
