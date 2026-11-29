@@ -97,7 +97,6 @@ class MainShell extends ConsumerWidget {
                   ),
                 ),
               ),
-              item(2),
               item(3),
               item(4),
             ]),
