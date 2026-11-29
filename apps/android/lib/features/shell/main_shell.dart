@@ -31,55 +31,49 @@ class MainShell extends ConsumerWidget {
       final color = selected ? t.color('accent') : t.color('textSecondary');
       return Expanded(
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
           onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: Stack(alignment: Alignment.topCenter, children: [
             AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              duration: const Duration(milliseconds: 200),
+              width: selected ? 24 : 0,
+              height: 3,
               decoration: BoxDecoration(
-                color: selected ? t.color('accent').withValues(alpha: 0.16) : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
+                color: t.color('accent'),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(3)),
               ),
-              child: Icon(tabs[i].$1, size: 21, color: color),
             ),
-            const SizedBox(height: 2),
-            Text(
-              tabs[i].$2,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10.5,
-                color: color,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
+            Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Icon(tabs[i].$1, size: 22, color: color),
+                const SizedBox(height: 4),
+                Text(
+                  tabs[i].$2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: color,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ]),
             ),
           ]),
         ),
       );
     }
 
-    final gold = t.color('accent');
     return Scaffold(
       body: Column(children: [const ConnectionBanner(), Expanded(child: shell)]),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: Container(
-            height: 68,
-            decoration: BoxDecoration(
-              color: t.color('card'),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: t.color('border')),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: t.isLight ? 0.10 : 0.45),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: t.color('card'),
+          border: Border(top: BorderSide(color: t.color('border'))),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 60,
             child: Row(children: [
               item(0),
               item(1),
@@ -87,23 +81,17 @@ class MainShell extends ConsumerWidget {
                 child: Center(
                   child: Tooltip(
                     message: s('quick.new'),
-                    child: GestureDetector(
-                      onTap: () => showQuickNewSheet(context, ref),
-                      child: Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color.lerp(gold, Colors.white, 0.35)!, gold],
-                          ),
-                          boxShadow: [
-                            BoxShadow(color: gold.withValues(alpha: 0.45), blurRadius: 14, offset: const Offset(0, 4)),
-                          ],
+                    child: Material(
+                      color: t.color('accent'),
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => showQuickNewSheet(context, ref),
+                        child: SizedBox(
+                          width: 44,
+                          height: 40,
+                          child: Icon(LucideIcons.plus, color: t.color('onAccent'), size: 24),
                         ),
-                        child: Icon(LucideIcons.plus, color: t.color('onAccent'), size: 26),
                       ),
                     ),
                   ),
