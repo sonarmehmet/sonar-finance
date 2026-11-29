@@ -76,7 +76,7 @@ class HomeScreen extends ConsumerWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF0B1220), Color(0xFF14304A)],
+                  colors: [Color(0xFF070B14), Color(0xFF16213A)],
                 ),
                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
               ),
